@@ -1,4 +1,4 @@
-import { writeFileSync, mkdirSync } from "node:fs";
+import { writeFileSync, readFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 // Hot Take — the most controversial but true take on AI coding agents, in one
 // sentence. Beat 1: approved 400 lines in 11 minutes (counted, specific).
@@ -21,3 +21,9 @@ if (entry.trim().length === 0) {
 const outDir = process.env.MAKEFUN_OUTPUT_DIR || "/output";
 mkdirSync(outDir, { recursive: true });
 writeFileSync(join(outDir, "entry.txt"), entry, "utf8");
+// Read-back: the file on disk must be exactly the entry — one line, no
+// leading/trailing whitespace — so a stray newline can never slip in.
+const written = readFileSync(join(outDir, "entry.txt"), "utf8");
+if (written !== entry || entry.includes("\n")) {
+  throw new Error("entry.txt read-back mismatch");
+}
